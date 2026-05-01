@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏱ Đồng Hồ Đếm Ngược</title>
+    <style>
+        :root {
+            /* Theme mặc định: Dark Purple */
+            --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-focus-border: #4facfe;
+            --glass-focus-shadow: rgba(79, 172, 254, 0.3);
+            --text-primary: #fff;
+            --text-secondary: rgba(255, 255, 255, 0.5);
+            --text-muted: rgba(255, 255, 255, 0.3);
+            --accent-gradient: linear-gradient(90deg, #f093fb, #f5576c, #4facfe, #00f2fe);
+            --btn-start-bg: linear-gradient(135deg, #43e97b, #38f9d7);
+            --btn-start-text: #0f0c29;
+            --btn-start-shadow: rgba(67, 233, 123, 0.3);
+            --btn-pause-bg: linear-gradient(135deg, #f093fb, #f5576c);
+            --btn-pause-text: #fff;
+            --btn-pause-shadow: rgba(245, 87, 108, 0.3);
+            --btn-reset-bg: rgba(255, 255, 255, 0.1);
+            --btn-reset-border: rgba(255, 255, 255, 0.2);
+            --progress-bg: rgba(255, 255, 255, 0.1);
+            --progress-fill: linear-gradient(90deg, #43e97b, #38f9d7, #4facfe);
+            --status-running: #43e97b;
+            --status-paused: #f093fb;
+            --status-finished: #f5576c;
+            --time-box-bg: rgba(255, 255, 255, 0.06);
+            --time-box-border: rgba(255, 255, 255, 0.1);
+            --colon-color: rgba(255, 255, 255, 0.3);
+            --preset-bg: rgba(255, 255, 255, 0.05);
+            --preset-border: rgba(255, 255, 255, 0.15);
+            --preset-hover-bg: rgba(255, 255, 255, 0.15);
+            --bg-circle: rgba(255, 255, 255, 0.05);
+        }
+
+        /* Theme: Ocean Blue */
+        [data-theme="ocean"] {
+            --bg-gradient: linear-gradient(135deg, #1a2980, #26d0ce, #00c9ff);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-focus-border: #00f5d4;
+            --glass-focus-shadow: rgba(0, 245, 212, 0.4);
+            --text-primary: #fff;
+            --text-secondary: rgba(255, 255, 255, 0.6);
+            --text-muted: rgba(255, 255, 255, 0.4);
+            --accent-gradient: linear-gradient(90deg, #00c9ff, #92fe9d, #00f5d4);
+            --btn-start-bg: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            --btn-start-text: #fff;
+            --btn-start-shadow: rgba(0, 210, 255, 0.4);
+            --btn-pause-bg: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            --btn-pause-text: #fff;
+            --btn-pause-shadow: rgba(255, 107, 107, 0.4);
+            --btn-reset-bg: rgba(255, 255, 255, 0.15);
+            --btn-reset-border: rgba(255, 255, 255, 0.3);
+            --progress-bg: rgba(255, 255, 255, 0.15);
+            --progress-fill: linear-gradient(90deg, #00c9ff, #92fe9d);
+            --status-running: #00f5d4;
+            --status-paused: #ff6b6b;
+            --status-finished: #ee5a24;
+            --time-box-bg: rgba(255, 255, 255, 0.1);
+            --time-box-border: rgba(255, 255, 255, 0.2);
+            --colon-color: rgba(255, 255, 255, 0.4);
+            --preset-bg: rgba(255, 255, 255, 0.1);
+            --preset-border: rgba(255, 255, 255, 0.2);
+            --preset-hover-bg: rgba(255, 255, 255, 0.25);
+            --bg-circle: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Theme: Forest Green */
+        [data-theme="forest"] {
+            --bg-gradient: linear-gradient(135deg, #134e5e, #71b280, #2d5016);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-focus-border: #90ee90;
+            --glass-focus-shadow: rgba(144, 238, 144, 0.3);
+            --text-primary: #fff;
+            --text-secondary: rgba(255, 255, 255, 0.5);
+            --text-muted: rgba(255, 255, 255, 0.3);
+            --accent-gradient: linear-gradient(90deg, #90ee90, #32cd32, #228b22);
+            --btn-start-bg: linear-gradient(135deg, #56ab2f, #a8e063);
+            --btn-start-text: #1a1a2e;
+            --btn-start-shadow: rgba(86, 171, 47, 0.4);
+            --btn-pause-bg: linear-gradient(135deg, #ff9a56, #ff6b6b);
+            --btn-pause-text: #fff;
+            --btn-pause-shadow: rgba(255, 154, 86, 0.4);
+            --btn-reset-bg: rgba(255, 255, 255, 0.1);
+            --btn-reset-border: rgba(255, 255, 255, 0.2);
+            --progress-bg: rgba(255, 255, 255, 0.1);
+            --progress-fill: linear-gradient(90deg, #56ab2f, #a8e063, #90ee90);
+            --status-running: #90ee90;
+            --status-paused: #ff9a56;
+            --status-finished: #ff6b6b;
+            --time-box-bg: rgba(255, 255, 255, 0.08);
+            --time-box-border: rgba(255, 255, 255, 0.15);
+            --colon-color: rgba(255, 255, 255, 0.35);
+            --preset-bg: rgba(255, 255, 255, 0.08);
+            --preset-border: rgba(255, 255, 255, 0.18);
+            --preset-hover-bg: rgba(255, 255, 255, 0.18);
+            --bg-circle: rgba(255, 255, 255, 0.06);
+        }
+
+        /* Theme: Sunset Orange */
+        [data-theme="sunset"] {
+            --bg-gradient: linear-gradient(135deg, #ff512f, #f09819, #ff6b35);
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-focus-border: #ffd93d;
+            --glass-focus-shadow: rgba(255, 217, 61, 0.4);
+            --text-primary: #fff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --text-muted: rgba(255, 255, 255, 0.5);
+            --accent-gradient: linear-gradient(90deg, #ffd93d, #ff6b6b, #f09819);
+            --btn-start-bg: linear-gradient(135deg, #ff8a00, #da1b60);
+            --btn-start-text: #fff;
+            --btn-start-shadow: rgba(255, 138, 0, 0.4);
+            --btn-pause-bg: linear-gradient(135deg, #667eea, #764ba2);
+            --btn-pause-text: #fff;
+            --btn-pause-shadow: rgba(102, 126, 234, 0.4);
+            --btn-reset-bg: rgba(255, 255, 255, 0.2);
+            --btn-reset-border: rgba(255, 255, 255, 0.35);
+            --progress-bg: rgba(255, 255, 255, 0.2);
+            --progress-fill: linear-gradient(90deg, #ffd93d, #ff6b6b, #f09819);
+            --status-running: #ffd93d;
+            --status-paused: #667eea;
+            --status-finished: #da1b60;
+            --time-box-bg: rgba(255, 255, 255, 0.15);
+            --time-box-border: rgba(255, 255, 255, 0.25);
+            --colon-color: rgba(255, 255, 255, 0.5);
+            --preset-bg: rgba(255, 255, 255, 0.15);
+            --preset-border: rgba(255, 255, 255, 0.3);
+            --preset-hover-bg: rgba(255, 255, 255, 0.3);
+            --bg-circle: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Theme: Minimal Light */
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f5f7fa, #c3cfe2, #e0e5ec);
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-focus-border: #667eea;
+            --glass-focus-shadow: rgba(102, 126, 234, 0.3);
+            --text-primary: #2d3748;
+            --text-secondary: rgba(45, 55, 72, 0.6);
+            --text-muted: rgba(45, 55, 72, 0.4);
+            --accent-gradient: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+            --btn-start-bg: linear-gradient(135deg, #11998e, #38ef7d);
+            --btn-start-text: #fff;
+            --btn-start-shadow: rgba(17, 153, 142, 0.3);
+            --btn-pause-bg: linear-gradient(135deg, #eb3349, #f45c43);
+            --btn-pause-text: #fff;
+            --btn-pause-shadow: rgba(235, 51, 73, 0.3);
+            --btn-reset-bg: rgba(0, 0, 0, 0.05);
+            --btn-reset-border: rgba(0, 0, 0, 0.15);
+            --progress-bg: rgba(0, 0, 0, 0.08);
+            --progress-fill: linear-gradient(90deg, #11998e, #38ef7d, #667eea);
+            --status-running: #11998e;
+            --status-paused: #667eea;
+            --status-finished: #eb3349;
+            --time-box-bg: rgba(255, 255, 255, 0.8);
+            --time-box-border: rgba(0, 0, 0, 0.1);
+            --colon-color: rgba(45, 55, 72, 0.4);
+            --preset-bg: rgba(0, 0, 0, 0.05);
+            --preset-border: rgba(0, 0, 0, 0.12);
+            --preset-hover-bg: rgba(0, 0, 0, 0.1);
+            --bg-circle: rgba(0, 0, 0, 0.03);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-primary);
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        /* Hiệu ứng nền */
+        .bg-circles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circles span {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--bg-circle);
+            animation: float 20s infinite linear;
+        }
+
+        .bg-circles span:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-duration: 15s; }
+        .bg-circles span:nth-child(2) { width: 120px; height: 120px; top: 70%; left: 80%; animation-duration: 22s; animation-delay: -5s; }
+        .bg-circles span:nth-child(3) { width: 60px; height: 60px; top: 40%; left: 50%; animation-duration: 18s; animation-delay: -3s; }
+        .bg-circles span:nth-child(4) { width: 150px; height: 150px; top: 80%; left: 20%; animation-duration: 25s; animation-delay: -8s; }
+        .bg-circles span:nth-child(5) { width: 40px; height: 40px; top: 20%; left: 70%; animation-duration: 12s; animation-delay: -2s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-800px) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        /* Theme Selector */
+        .theme-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .theme-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .theme-btn:hover { transform: scale(1.15); border-color: var(--text-primary); }
+        .theme-btn.active { border-color: var(--text-primary); box-shadow: 0 0 0 3px var(--glass-focus-shadow); }
+
+        .theme-btn[data-theme="default"] { background: linear-gradient(135deg, #0f0c29, #302b63); }
+        .theme-btn[data-theme="ocean"] { background: linear-gradient(135deg, #1a2980, #26d0ce); }
+        .theme-btn[data-theme="forest"] { background: linear-gradient(135deg, #134e5e, #71b280); }
+        .theme-btn[data-theme="sunset"] { background: linear-gradient(135deg, #ff512f, #f09819); }
+        .theme-btn[data-theme="light"] { background: linear-gradient(135deg, #f5f7fa, #c3cfe2); }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: var(--accent-gradient);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        /* Phần nhập thời gian */
+        .input-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 90px;
+            padding: 12px 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid var(--glass-border);
+            border-radius: 15px;
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input:focus {
+            border-color: var(--glass-focus-border);
+            box-shadow: 0 0 20px var(--glass-focus-shadow);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .input-group input:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .input-group input::placeholder { color: var(--text-muted); }
+
+        .separator {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-muted);
+            margin-top: 15px;
+        }
+
+        /* Nút điều khiển */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-start {
+            background: var(--btn-start-bg);
+            color: var(--btn-start-text);
+            box-shadow: 0 5px 25px var(--btn-start-shadow);
+        }
+
+        .btn-start:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 35px var(--btn-start-shadow);
+        }
+
+        .btn-pause {
+            background: var(--btn-pause-bg);
+            color: var(--btn-pause-text);
+            box-shadow: 0 5px 25px var(--btn-pause-shadow);
+        }
+
+        .btn-pause:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 35px var(--btn-pause-shadow);
+        }
+
+        .btn-reset {
+            background: var(--btn-reset-bg);
+            color: var(--text-primary);
+            border: 2px solid var(--btn-reset-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-reset:hover:not(:disabled) {
+            background: var(--preset-hover-bg);
+            transform: translateY(-3px);
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(0); }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Đồng hồ hiển thị */
+        .timer-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: 5rem;
+            font-weight: 800;
+            width: 140px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--time-box-bg);
+            border: 1px solid var(--time-box-border);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            font-variant-numeric: tabular-nums;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .time-value::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .time-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        .timer-colon {
+            font-size: 4rem;
+            font-weight: 300;
+            color: var(--colon-color);
+            animation: blink 1s infinite;
+            padding: 0 5px;
+            transition: color 0.3s ease;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .timer-colon.paused {
+            animation: none;
+            opacity: 0.3;
+        }
+
+        /* Thanh tiến trình */
+        .progress-bar-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 3px;
+            overflow: hidden;
+            transition: background 0.3s ease;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 100%;
+        }
+
+        /* Trạng thái */
+        .status {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            min-height: 25px;
+            transition: color 0.3s ease;
+        }
+
+        .status.running { color: var(--status-running); }
+        .status.paused { color: var(--status-paused); }
+        .status.finished { color: var(--status-finished); }
+
+        /* Hiệu ứng hết giờ */
+        .finished-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .finished-overlay.show { display: flex; animation: fadeIn 0.5s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .finished-content {
+            text-align: center;
+            animation: popIn 0.5s ease;
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 25px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .finished-emoji {
+            font-size: 5rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .finished-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(90deg, var(--status-finished), var(--status-paused));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .finished-sub {
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+        }
+
+        .btn-dismiss {
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid var(--status-finished);
+            border-radius: 50px;
+            cursor: pointer;
+            background: transparent;
+            color: var(--status-finished);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-dismiss:hover {
+            background: var(--status-finished);
+            color: #fff;
+        }
+
+        /* Preset buttons */
+        .presets {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            border: 1px solid var(--preset-border);
+            border-radius: 25px;
+            background: var(--preset-bg);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .preset-btn:hover:not(:disabled) {
+            background: var(--preset-hover-bg);
+            color: var(--text-primary);
+            border-color: var(--glass-focus-border);
+        }
+
+        .preset-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+
+            .time-value {
+                font-size: 3rem;
+                width: 85px;
+                height: 75px;
+                border-radius: 12px;
+            }
+
+            .timer-colon { font-size: 2.5rem; }
+            .time-label { font-size: 0.6rem; }
+
+            .input-group input {
+                width: 70px;
+                font-size: 1.4rem;
+                padding: 10px;
+            }
+
+            .btn { padding: 12px 25px; font-size: 0.85rem; }
+            .finished-text { font-size: 1.8rem; }
+
+            .theme-selector {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+            }
+        }
+
+        /* Số flip animation */
+        .flip { animation: flipNum 0.4s ease; }
+
+        @keyframes flipNum {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 12px 24px;
+            border-radius: 50px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+
+    <!-- Hiệu ứng nền -->
+    <div class="bg-circles">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <!-- Theme Selector -->
+        <div class="theme-selector" title="Chọn giao diện">
+            <button class="theme-btn active" data-theme="default" title="Tím Đêm" onclick="setTheme('default')">🌙</button>
+            <button class="theme-btn" data-theme="ocean" title="Đại Dương" onclick="setTheme('ocean')">🌊</button>
+            <button class="theme-btn" data-theme="forest" title="Rừng Xanh" onclick="setTheme('forest')">🌲</button>
+            <button class="theme-btn" data-theme="sunset" title="Hoàng Hôn" onclick="setTheme('sunset')">🌅</button>
+            <button class="theme-btn" data-theme="light" title="Sáng Tối Giản" onclick="setTheme('light')">☀️</button>
+        </div>
+
+        <h1>⏱ Đồng Hồ Đếm Ngược</h1>
+        <p class="subtitle">Nhập thời gian và bắt đầu đếm ngược</p>
+
+        <!-- Nhập thời gian -->
+        <div class="input-section">
+            <div class="input-group">
+                <label>Giờ</label>
+                <input type="number" id="inputHours" min="0" max="99" placeholder="00" value="0">
+            </div>
+            <span class="separator">:</span>
+            <div class="input-group">
+                <label>Phút</label>
+                <input type="number" id="inputMinutes" min="0" max="59" placeholder="00" value="5">
+            </div>
+            <span class="separator">:</span>
+            <div class="input-group">
+                <label>Giây</label>
+                <input type="number" id="inputSeconds" min="0" max="59" placeholder="00" value="0">
+            </div>
+        </div>
+
+        <!-- Preset -->
+        <div class="presets">
+            <button class="preset-btn" onclick="setPreset(0,1,0)">1 phút</button>
+            <button class="preset-btn" onclick="setPreset(0,5,0)">5 phút</button>
+            <button class="preset-btn" onclick="setPreset(0,10,0)">10 phút</button>
+            <button class="preset-btn" onclick="setPreset(0,15,0)">15 phút</button>
+            <button class="preset-btn" onclick="setPreset(0,30,0)">30 phút</button>
+            <button class="preset-btn" onclick="setPreset(1,0,0)">1 giờ</button>
+        </div>
+
+        <!-- Nút điều khiển -->
+        <div class="controls">
+            <button class="btn btn-start" id="btnStart" onclick="startTimer()">Bắt đầu</button>
+            <button class="btn btn-pause" id="btnPause" onclick="pauseTimer()" disabled>Tạm dừng</button>
+            <button class="btn btn-reset" id="btnReset" onclick="resetTimer()">Đặt lại</button>
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="status" id="status">Sẵn sàng</div>
+
+        <!-- Thanh tiến trình -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Hiển thị đồng hồ -->
+        <div class="timer-display">
+            <div class="time-unit">
+                <div class="time-value" id="displayHours">00</div>
+                <div class="time-label">Giờ</div>
+            </div>
+            <span class="timer-colon" id="colon1">:</span>
+            <div class="time-unit">
+                <div class="time-value" id="displayMinutes">05</div>
+                <div class="time-label">Phút</div>
+            </div>
+            <span class="timer-colon" id="colon2">:</span>
+            <div class="time-unit">
+                <div class="time-value" id="displaySeconds">00</div>
+                <div class="time-label">Giây</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay hết giờ -->
+    <div class="finished-overlay" id="finishedOverlay">
+        <div class="finished-content">
+            <div class="finished-emoji">🔔</div>
+            <div class="finished-text">Hết Giờ!</div>
+            <p class="finished-sub">Thời gian đếm ngược đã kết thúc</p>
+            <button class="btn-dismiss" onclick="dismissOverlay()">Đóng</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let totalSeconds = 0;
+        let remainingSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let isPaused = false;
+        let audioContext = null;
+
+        const displayHours = document.getElementById('displayHours');
+        const displayMinutes = document.getElementById('displayMinutes');
+        const displaySeconds = document.getElementById('displaySeconds');
+        const progressBar = document.getElementById('progressBar');
+        const statusEl = document.getElementById('status');
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnReset = document.getElementById('btnReset');
+        const colon1 = document.getElementById('colon1');
+        const colon2 = document.getElementById('colon2');
+        const finishedOverlay = document.getElementById('finishedOverlay');
+        const toast = document.getElementById('toast');
+
+        const inputHours = document.getElementById('inputHours');
+        const inputMinutes = document.getElementById('inputMinutes');
+        const inputSeconds = document.getElementById('inputSeconds');
+        const presetBtns = document.querySelectorAll('.preset-btn');
+
+        // ========== THEME MANAGEMENT ==========
+        function setTheme(themeName) {
+            // Lưu vào localStorage
+            localStorage.setItem('countdown-theme', themeName);
+            
+            // Cập nhật UI
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === themeName);
+            });
+            
+            if (themeName === 'default') {
+                document.documentElement.removeAttribute('data-theme');
+            } else {
+                document.documentElement.setAttribute('data-theme', themeName);
+            }
+            
+            showToast(`🎨 Đã chuyển sang giao diện ${getThemeName(themeName)}`);
+        }
+
+        function getThemeName(theme) {
+            const names = {
+                'default': 'Tím Đêm',
+                'ocean': 'Đại Dương',
+                'forest': 'Rừng Xanh',
+                'sunset': 'Hoàng Hôn',
+                'light': 'Sáng Tối Giản'
+            };
+            return names[theme] || theme;
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('countdown-theme') || 'default';
+            setTheme(savedTheme);
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // ========== TIMER FUNCTIONS ==========
+        function setPreset(hours, minutes, seconds) {
+            if (isRunning) {
+                showToast('⚠️ Đang chạy, không thể thay đổi thời gian');
+                return;
+            }
+            inputHours.value = hours;
+            inputMinutes.value = minutes;
+            inputSeconds.value = seconds;
+            updateDisplay(hours * 3600 + minutes * 60 + seconds);
+            showToast(`⏱ Đã đặt ${hours}h ${minutes}p ${seconds}g`);
+        }
+
+        function updateDisplay(secs) {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+
+            const newH = String(h).padStart(2, '0');
+            const newM = String(m).padStart(2, '0');
+            const newS = String(s).padStart(2, '0');
+
+            // Flip animation khi số thay đổi
+            if (displayHours.textContent !== newH) {
+                displayHours.textContent = newH;
+                triggerFlip(displayHours);
+            }
+            if (displayMinutes.textContent !== newM) {
+                displayMinutes.textContent = newM;
+                triggerFlip(displayMinutes);
+            }
+            if (displaySeconds.textContent !== newS) {
+                displaySeconds.textContent = newS;
+                triggerFlip(displaySeconds);
+            }
+
+            // Cập nhật tiến trình - FIX: tránh chia cho 0
+            if (totalSeconds > 0) {
+                const progress = Math.max(0, Math.min(100, (remainingSeconds / totalSeconds) * 100));
+                progressBar.style.width = progress + '%';
+            } else {
+                progressBar.style.width = '100%';
+            }
+        }
+
+        function triggerFlip(element) {
+            element.classList.add('flip');
+            setTimeout(() => element.classList.remove('flip'), 400);
+        }
+
+        function getInputSeconds() {
+            let h = parseInt(inputHours.value) || 0;
+            let m = parseInt(inputMinutes.value) || 0;
+            let s = parseInt(inputSeconds.value) || 0;
+
+            // Clamp values và cập nhật lại input
+            h = Math.max(0, Math.min(99, h));
+            m = Math.max(0, Math.min(59, m));
+            s = Math.max(0, Math.min(59, s));
+
+            // FIX: Cập nhật lại giá trị input nếu bị thay đổi
+            if (h !== parseInt(inputHours.value)) inputHours.value = h;
+            if (m !== parseInt(inputMinutes.value)) inputMinutes.value = m;
+            if (s !== parseInt(inputSeconds.value)) inputSeconds.value = s;
+
+            return h * 3600 + m * 60 + s;
+        }
+
+        function startTimer() {
+            if (isPaused) {
+                // Continue from paused state
+                isPaused = false;
+                isRunning = true;
+                updateButtonStates();
+                statusEl.textContent = 'Đang chạy...';
+                statusEl.className = 'status running';
+                colon1.classList.remove('paused');
+                colon2.classList.remove('paused');
+                setInputEnabled(false);
+                disablePresets(true);
+
+                timerInterval = setInterval(tick, 1000);
+                return;
+            }
+
+            totalSeconds = getInputSeconds();
+            if (totalSeconds <= 0) {
+                statusEl.textContent = '⚠ Vui lòng nhập thời gian hợp lệ!';
+                statusEl.className = 'status finished';
+                showToast('⚠️ Nhập thời gian trước khi bắt đầu');
+                return;
+            }
+
+            remainingSeconds = totalSeconds;
+            isRunning = true;
+            isPaused = false;
+
+            updateButtonStates();
+            statusEl.textContent = 'Đang chạy...';
+            statusEl.className = 'status running';
+            colon1.classList.remove('paused');
+            colon2.classList.remove('paused');
+            setInputEnabled(false);
+            disablePresets(true);
+
+            updateDisplay(remainingSeconds);
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        function tick() {
+            remainingSeconds--;
+
+            if (remainingSeconds <= 0) {
+                remainingSeconds = 0;
+                updateDisplay(0);
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+
+                statusEl.textContent = '⏰ Hết giờ!';
+                statusEl.className = 'status finished';
+                updateButtonStates();
+
+                // Show overlay với delay nhỏ để hiển thị cập nhật cuối
+                setTimeout(() => {
+                    finishedOverlay.classList.add('show');
+                    playSound();
+                }, 300);
+                return;
+            }
+
+            updateDisplay(remainingSeconds);
+        }
+
+        function pauseTimer() {
+            if (!isRunning && !isPaused) return;
+
+            if (isRunning) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+                isPaused = true;
+
+                btnStart.disabled = false;
+                btnStart.textContent = '▶ Tiếp tục';
+                btnPause.disabled = true;
+                statusEl.textContent = '⏸ Tạm dừng';
+                statusEl.className = 'status paused';
+                colon1.classList.add('paused');
+                colon2.classList.add('paused');
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isRunning = false;
+            isPaused = false;
+            totalSeconds = 0;
+            remainingSeconds = 0;
+
+            // FIX: Reset button text về trạng thái ban đầu
+            btnStart.disabled = false;
+            btnStart.textContent = 'Bắt đầu';
+            btnPause.disabled = true;
+
+            statusEl.textContent = 'Sẵn sàng';
+            statusEl.className = 'status';
+            colon1.classList.remove('paused');
+            colon2.classList.remove('paused');
+
+            setInputEnabled(true);
+            disablePresets(false);
+
+            // FIX: Hiển thị lại giá trị từ input (không phải từ remainingSeconds = 0)
+            updateDisplay(getInputSeconds());
+            progressBar.style.width = '100%';
+        }
+
+        function updateButtonStates() {
+            btnStart.disabled = isRunning;
+            btnPause.disabled = !isRunning;
+        }
+
+        function setInputEnabled(enabled) {
+            inputHours.disabled = !enabled;
+            inputMinutes.disabled = !enabled;
+            inputSeconds.disabled = !enabled;
+        }
+
+        function disablePresets(disabled) {
+            presetBtns.forEach(btn => btn.disabled = disabled);
+        }
+
+        function dismissOverlay() {
+            finishedOverlay.classList.remove('show');
+            resetTimer();
+        }
+
+        function playSound() {
+            try {
+                // FIX: Tạo AudioContext khi có user interaction
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                function beep(startTime, frequency, duration = 0.3) {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+
+                    oscillator.frequency.value = frequency;
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.3, startTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+                    oscillator.start(startTime);
+                    oscillator.stop(startTime + duration);
+                }
+
+                const now = audioContext.currentTime;
+                // Chuông báo 3 tiếng
+                beep(now, 880);
+                beep(now + 0.4, 880);
+                beep(now + 0.8, 1100);
+            } catch (e) {
+                console.log('Audio not supported:', e);
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        
+        // Input validation với debounce
+        let inputTimeout;
+        [inputHours, inputMinutes, inputSeconds].forEach(input => {
+            input.addEventListener('input', function() {
+                clearTimeout(inputTimeout);
+                inputTimeout = setTimeout(() => {
+                    let val = parseInt(this.value) || 0;
+                    const max = parseInt(this.max);
+                    const min = parseInt(this.min) || 0;
+                    
+                    if (val > max) {
+                        this.value = max;
+                        showToast(`⚠️ Tối đa ${max}`);
+                    }
+                    if (val < min) {
+                        this.value = min;
+                    }
+
+                    if (!isRunning && !isPaused) {
+                        updateDisplay(getInputSeconds());
+                    }
+                }, 150);
+            });
+
+            // Allow only numbers
+            input.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Space: Start/Pause
+            if (e.code === 'Space' && e.target === document.body) {
+                e.preventDefault();
+                if (isRunning) pauseTimer();
+                else if (!isPaused) startTimer();
+                else startTimer(); // Continue
+            }
+            // Escape: Reset
+            if (e.code === 'Escape') {
+                if (finishedOverlay.classList.contains('show')) {
+                    dismissOverlay();
+                } else {
+                    resetTimer();
+                }
+            }
+            // Enter: Start if not running
+            if (e.code === 'Enter' && !isRunning && !isPaused) {
+                startTimer();
+            }
+        });
+
+        // Prevent overlay close when clicking inside content
+        finishedOverlay.addEventListener('click', function(e) {
+            if (e.target === finishedOverlay) {
+                dismissOverlay();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTheme();
+            updateDisplay(getInputSeconds());
+        });
+    </script>
+</body>
+</html>
