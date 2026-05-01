@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⏱ Đồng Hồ Đếm Ngược</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        /* Hiệu ứng nền */
+        .bg-circles {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-circles span {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            animation: float 20s infinite linear;
+        }
+
+        .bg-circles span:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-duration: 15s; }
+        .bg-circles span:nth-child(2) { width: 120px; height: 120px; top: 70%; left: 80%; animation-duration: 22s; animation-delay: -5s; }
+        .bg-circles span:nth-child(3) { width: 60px; height: 60px; top: 40%; left: 50%; animation-duration: 18s; animation-delay: -3s; }
+        .bg-circles span:nth-child(4) { width: 150px; height: 150px; top: 80%; left: 20%; animation-duration: 25s; animation-delay: -8s; }
+        .bg-circles span:nth-child(5) { width: 40px; height: 40px; top: 20%; left: 70%; animation-duration: 12s; animation-delay: -2s; }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-800px) rotate(720deg); opacity: 0; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #f093fb, #f5576c, #4facfe, #00f2fe);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 4s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 40px;
+        }
+
+        /* Phần nhập thời gian */
+        .input-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .input-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 90px;
+            padding: 12px 15px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group input:focus {
+            border-color: #4facfe;
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.3);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .separator {
+            font-size: 2rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 15px;
+        }
+
+        /* Nút điều khiển */
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 14px 35px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: #0f0c29;
+            box-shadow: 0 5px 25px rgba(67, 233, 123, 0.3);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 35px rgba(67, 233, 123, 0.5);
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+            box-shadow: 0 5px 25px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-pause:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 35px rgba(245, 87, 108, 0.5);
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* Đồng hồ hiển thị */
+        .timer-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .time-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-value {
+            font-size: 5rem;
+            font-weight: 800;
+            width: 140px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            font-variant-numeric: tabular-nums;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .time-value::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .time-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 10px;
+        }
+
+        .timer-colon {
+            font-size: 4rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.3);
+            animation: blink 1s infinite;
+            padding: 0 5px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+
+        .timer-colon.paused {
+            animation: none;
+            opacity: 0.3;
+        }
+
+        /* Thanh tiến trình */
+        .progress-bar-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #43e97b, #38f9d7, #4facfe);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            width: 100%;
+        }
+
+        /* Trạng thái */
+        .status {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            min-height: 25px;
+        }
+
+        .status.running { color: #43e97b; }
+        .status.paused { color: #f093fb; }
+        .status.finished { color: #f5576c; }
+
+        /* Hiệu ứng hết giờ */
+        .finished-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .finished-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .finished-content {
+            text-align: center;
+            animation: popIn 0.5s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .finished-emoji {
+            font-size: 5rem;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .finished-text {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin: 20px 0;
+            background: linear-gradient(90deg, #f5576c, #f093fb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .finished-sub {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 30px;
+        }
+
+        .btn-dismiss {
+            padding: 14px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid #f5576c;
+            border-radius: 50px;
+            cursor: pointer;
+            background: transparent;
+            color: #f5576c;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-dismiss:hover {
+            background: #f5576c;
+            color: #fff;
+        }
+
+        /* Preset buttons */
+        .presets {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .preset-btn {
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .preset-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+
+            .time-value {
+                font-size: 3rem;
+                width: 85px;
+                height: 75px;
+                border-radius: 12px;
+            }
+
+            .timer-colon {
+                font-size: 2.5rem;
+            }
+
+            .time-label { font-size: 0.6rem; }
+
+            .input-group input {
+                width: 70px;
+                font-size: 1.4rem;
+                padding: 10px;
+            }
+
+            .btn { padding: 12px 25px; font-size: 0.85rem; }
+
+            .finished-text { font-size: 1.8rem; }
+        }
+
+        /* Số flip animation */
+        .flip {
+            animation: flipNum 0.4s ease;
+        }
+
+        @keyframes flipNum {
+            0% { transform: scaleY(1); }
+            50% { transform: scaleY(0); }
+            100% { transform: scaleY(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hiệu ứng nền -->
+    <div class="bg-circles">
+        <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="container">
+        <h1>⏱ Đồng Hồ Đếm Ngược</h1>
+        <p class="subtitle">Nhập thời gian và bắt đầu đếm ngược</p>
+
+        <!-- Nhập thời gian -->
+        <div class="input-section">
+            <div class="input-group">
+                <label>Giờ</label>
+                <input type="number" id="inputHours" min="0" max="99" placeholder="00" value="0">
+            </div>
+            <span class="separator">:</span>
+            <div class="input-group">
+                <label>Phút</label>
+                <input type="number" id="inputMinutes" min="0" max="59" placeholder="00" value="5">
+            </div>
+            <span class="separator">:</span>
+            <div class="input-group">
+                <label>Giây</label>
+                <input type="number" id="inputSeconds" min="0" max="59" placeholder="00" value="0">
+            </div>
+        </div>
+
+        <!-- Preset -->
+        <div class="presets">
+            <button class="preset-btn" onclick="setPreset(1,0,0)">1 phút</button>
+            <button class="preset-btn" onclick="setPreset(5,0,0)">5 phút</button>
+            <button class="preset-btn" onclick="setPreset(10,0,0)">10 phút</button>
+            <button class="preset-btn" onclick="setPreset(15,0,0)">15 phút</button>
+            <button class="preset-btn" onclick="setPreset(30,0,0)">30 phút</button>
+            <button class="preset-btn" onclick="setPreset(0,1,0)">1 giờ</button>
+        </div>
+
+        <!-- Nút điều khiển -->
+        <div class="controls">
+            <button class="btn btn-start" id="btnStart" onclick="startTimer()">Bắt đầu</button>
+            <button class="btn btn-pause" id="btnPause" onclick="pauseTimer()" disabled>Tạm dừng</button>
+            <button class="btn btn-reset" id="btnReset" onclick="resetTimer()">Đặt lại</button>
+        </div>
+
+        <!-- Trạng thái -->
+        <div class="status" id="status">Sẵn sàng</div>
+
+        <!-- Thanh tiến trình -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Hiển thị đồng hồ -->
+        <div class="timer-display">
+            <div class="time-unit">
+                <div class="time-value" id="displayHours">00</div>
+                <div class="time-label">Giờ</div>
+            </div>
+            <span class="timer-colon" id="colon1">:</span>
+            <div class="time-unit">
+                <div class="time-value" id="displayMinutes">05</div>
+                <div class="time-label">Phút</div>
+            </div>
+            <span class="timer-colon" id="colon2">:</span>
+            <div class="time-unit">
+                <div class="time-value" id="displaySeconds">00</div>
+                <div class="time-label">Giây</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overlay hết giờ -->
+    <div class="finished-overlay" id="finishedOverlay">
+        <div class="finished-content">
+            <div class="finished-emoji">🔔</div>
+            <div class="finished-text">Hết Giờ!</div>
+            <p class="finished-sub">Thời gian đếm ngược đã kết thúc</p>
+            <button class="btn-dismiss" onclick="dismissOverlay()">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        let totalSeconds = 0;
+        let remainingSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let isPaused = false;
+
+        const displayHours = document.getElementById('displayHours');
+        const displayMinutes = document.getElementById('displayMinutes');
+        const displaySeconds = document.getElementById('displaySeconds');
+        const progressBar = document.getElementById('progressBar');
+        const statusEl = document.getElementById('status');
+        const btnStart = document.getElementById('btnStart');
+        const btnPause = document.getElementById('btnPause');
+        const btnReset = document.getElementById('btnReset');
+        const colon1 = document.getElementById('colon1');
+        const colon2 = document.getElementById('colon2');
+        const finishedOverlay = document.getElementById('finishedOverlay');
+
+        const inputHours = document.getElementById('inputHours');
+        const inputMinutes = document.getElementById('inputMinutes');
+        const inputSeconds = document.getElementById('inputSeconds');
+
+        function setPreset(hours, minutes, seconds) {
+            if (isRunning) return;
+            inputHours.value = hours;
+            inputMinutes.value = minutes;
+            inputSeconds.value = seconds;
+            updateDisplay(hours * 3600 + minutes * 60 + seconds);
+        }
+
+        function updateDisplay(secs) {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = secs % 60;
+
+            const newH = String(h).padStart(2, '0');
+            const newM = String(m).padStart(2, '0');
+            const newS = String(s).padStart(2, '0');
+
+            if (displayHours.textContent !== newH) {
+                displayHours.textContent = newH;
+                displayHours.classList.add('flip');
+                setTimeout(() => displayHours.classList.remove('flip'), 400);
+            }
+            if (displayMinutes.textContent !== newM) {
+                displayMinutes.textContent = newM;
+                displayMinutes.classList.add('flip');
+                setTimeout(() => displayMinutes.classList.remove('flip'), 400);
+            }
+            if (displaySeconds.textContent !== newS) {
+                displaySeconds.textContent = newS;
+                displaySeconds.classList.add('flip');
+                setTimeout(() => displaySeconds.classList.remove('flip'), 400);
+            }
+
+            // Cập nhật tiến trình
+            if (totalSeconds > 0) {
+                const progress = (remainingSeconds / totalSeconds) * 100;
+                progressBar.style.width = progress + '%';
+            } else {
+                progressBar.style.width = '100%';
+            }
+        }
+
+        function getInputSeconds() {
+            let h = parseInt(inputHours.value) || 0;
+            let m = parseInt(inputMinutes.value) || 0;
+            let s = parseInt(inputSeconds.value) || 0;
+
+            h = Math.max(0, Math.min(99, h));
+            m = Math.max(0, Math.min(59, m));
+            s = Math.max(0, Math.min(59, s));
+
+            return h * 3600 + m * 60 + s;
+        }
+
+        function startTimer() {
+            if (isPaused) {
+                // Tiếp tục từ trạng thái tạm dừng
+                isPaused = false;
+                isRunning = true;
+                btnStart.disabled = true;
+                btnPause.disabled = false;
+                statusEl.textContent = 'Đang chạy...';
+                statusEl.className = 'status running';
+                colon1.classList.remove('paused');
+                colon2.classList.remove('paused');
+                setInputEnabled(false);
+
+                timerInterval = setInterval(tick, 1000);
+                return;
+            }
+
+            totalSeconds = getInputSeconds();
+            if (totalSeconds <= 0) {
+                statusEl.textContent = '⚠ Vui lòng nhập thời gian!';
+                statusEl.className = 'status finished';
+                return;
+            }
+
+            remainingSeconds = totalSeconds;
+            isRunning = true;
+            isPaused = false;
+
+            btnStart.disabled = true;
+            btnPause.disabled = false;
+            statusEl.textContent = 'Đang chạy...';
+            statusEl.className = 'status running';
+            colon1.classList.remove('paused');
+            colon2.classList.remove('paused');
+            setInputEnabled(false);
+
+            updateDisplay(remainingSeconds);
+
+            timerInterval = setInterval(tick, 1000);
+        }
+
+        function tick() {
+            remainingSeconds--;
+
+            if (remainingSeconds <= 0) {
+                remainingSeconds = 0;
+                updateDisplay(0);
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+
+                statusEl.textContent = '⏰ Hết giờ!';
+                statusEl.className = 'status finished';
+                btnStart.disabled = true;
+                btnPause.disabled = true;
+
+                // Hiển thị overlay
+                setTimeout(() => {
+                    finishedOverlay.classList.add('show');
+                    playSound();
+                }, 300);
+
+                return;
+            }
+
+            updateDisplay(remainingSeconds);
+        }
+
+        function pauseTimer() {
+            if (!isRunning && !isPaused) return;
+
+            if (isRunning) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                isRunning = false;
+                isPaused = true;
+
+                btnStart.disabled = false;
+                btnStart.textContent = 'Tiếp tục';
+                btnPause.disabled = true;
+                statusEl.textContent = '⏸ Tạm dừng';
+                statusEl.className = 'status paused';
+                colon1.classList.add('paused');
+                colon2.classList.add('paused');
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isRunning = false;
+            isPaused = false;
+            totalSeconds = 0;
+            remainingSeconds = 0;
+
+            btnStart.disabled = false;
+            btnStart.textContent = 'Bắt đầu';
+            btnPause.disabled = true;
+
+            statusEl.textContent = 'Sẵn sàng';
+            statusEl.className = 'status';
+            colon1.classList.remove('paused');
+            colon2.classList.remove('paused');
+
+            setInputEnabled(true);
+
+            // Hiển thị lại giá trị từ input
+            remainingSeconds = getInputSeconds();
+            updateDisplay(remainingSeconds);
+        }
+
+        function setInputEnabled(enabled) {
+            inputHours.disabled = !enabled;
+            inputMinutes.disabled = !enabled;
+            inputSeconds.disabled = !enabled;
+        }
+
+        function dismissOverlay() {
+            finishedOverlay.classList.remove('show');
+            resetTimer();
+        }
+
+        function playSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+                function beep(startTime, frequency) {
+                    const oscillator = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    oscillator.frequency.value = frequency;
+                    oscillator.type = 'sine';
+
+                    gainNode.gain.setValueAtTime(0.3, startTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + 0.5);
+
+                    oscillator.start(startTime);
+                    oscillator.stop(startTime + 0.5);
+                }
+
+                const now = audioCtx.currentTime;
+                beep(now, 880);
+                beep(now + 0.6, 880);
+                beep(now + 1.2, 1100);
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // Giới hạn input
+        [inputHours, inputMinutes, inputSeconds].forEach(input => {
+            input.addEventListener('input', function() {
+                let val = parseInt(this.value) || 0;
+                const max = parseInt(this.max);
+                if (val > max) this.value = max;
+                if (val < 0) this.value = 0;
+
+                if (!isRunning && !isPaused) {
+                    updateDisplay(getInputSeconds());
+                }
+            });
+        });
+
+        // Keyboard shortcut
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (isRunning) pauseTimer();
+                else startTimer();
+            }
+            if (e.code === 'Escape') {
+                resetTimer();
+            }
+        });
+
+        // Khởi tạo hiển thị
+        updateDisplay(getInputSeconds());
+    </script>
+</body>
+</html>
